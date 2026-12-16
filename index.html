@@ -681,17 +681,17 @@
   </div>
 
   <div class="nav-tabs">
-    <button class="tab-btn active" onclick="showTab('sec1', this)">1. 종합 분석보고서 🔒</button>
-    <button class="tab-btn" onclick="showTab('sec2', this)">2. 공통 취약 TOP 6 & 법규 기준 🔒</button>
-    <button class="tab-btn" onclick="showTab('sec3', this)">3. 업체별 고유 공정 리스크 🔒</button>
-    <button class="tab-btn" onclick="showTab('sec4', this)">4. [상세 매뉴얼] 항목별 해야 할 일 (A01~H05)</button>
-    <button class="tab-btn" onclick="showTab('sec5', this)">5. [자가진단] 안전보건 자가진단 🔑</button>
-    <button class="tab-btn" onclick="showTab('sec6', this)">6. [화재·소방 수준진단] 자가진단 🔑</button>
-    <button class="tab-btn" onclick="showTab('sec7', this)">7. 마스터 관리 🛠</button>
+    <button id="navbtn-sec1" class="tab-btn" onclick="showTab('sec1', this)">1. 종합 분석보고서 🔒</button>
+    <button id="navbtn-sec2" class="tab-btn" onclick="showTab('sec2', this)">2. 공통 취약 TOP 6 & 법규 기준 🔒</button>
+    <button id="navbtn-sec3" class="tab-btn" onclick="showTab('sec3', this)">3. 업체별 고유 공정 리스크 🔒</button>
+    <button id="navbtn-sec4" class="tab-btn" onclick="showTab('sec4', this)">4. [상세 매뉴얼] 항목별 해야 할 일 (A01~H05)</button>
+    <button id="navbtn-sec5" class="tab-btn active" onclick="showTab('sec5', this)">5. [자가진단] 안전보건 자가진단 🔑</button>
+    <button id="navbtn-sec6" class="tab-btn" onclick="showTab('sec6', this)">6. [화재·소방 수준진단] 자가진단 🔑</button>
+    <button id="navbtn-sec7" class="tab-btn" onclick="showTab('sec7', this)">7. 마스터 관리 🛠</button>
   </div>
 
   <!-- 1. 종합 분석보고서 -->
-  <div id="sec1" class="tab-panel active">
+  <div id="sec1" class="tab-panel">
     <div id="sec1-lock" class="card lock-screen" style="display:none;">
       <div class="lock-icon">🔒</div>
       <h3>관리자 전용 — 종합 분석보고서</h3>
@@ -856,7 +856,7 @@
   <!-- 4. 항목별 상세 매뉴얼 -->
   <div id="sec4" class="tab-panel">
     <div class="card">
-      <h2>4. [상세 매뉴얼] 항목별 해야 할 일 및 달성 기준 (A01 ~ H05 · 총 63개 항목)</h2>
+      <h2 id="sec4-title">4. [상세 매뉴얼] 항목별 해야 할 일 및 달성 기준 (A01 ~ H05 · 총 63개 항목)</h2>
       <div class="filter-bar">
         <button class="filter-btn active" onclick="filterManual('ALL', this)">전체 (63)</button>
         <button class="filter-btn" onclick="filterManual('A', this)">A. 리더십 (4)</button>
@@ -876,7 +876,7 @@
   </div>
 
   <!-- 5. 자가진단 계산기 -->
-  <div id="sec5" class="tab-panel">
+  <div id="sec5" class="tab-panel active">
     <div id="sec5-lock" class="card lock-screen" style="display:none;">
       <div class="lock-icon">🔑</div>
       <h3>협력사 로그인이 필요합니다</h3>
@@ -886,7 +886,7 @@
     <div id="sec5-body">
     <div class="card">
       <h2>
-        <span>5. [자가진단 계산기] 항목별 충족 현황 자동 집계 (총 63개 항목)</span>
+        <span id="sec5-title">5. [자가진단 계산기] 항목별 충족 현황 자동 집계 (총 63개 항목)</span>
         <span class="sub-label" id="diag-status-text">진단 입력: 0 / 63 항목 완료</span>
       </h2>
       <p id="sec5-company-label" style="font-size:13.5px;font-weight:800;color:#14532d;margin-bottom:12px;"></p>
@@ -940,7 +940,7 @@
     <div id="sec6-body">
     <div class="card">
       <h2>
-        <span>6. [화재·소방 수준진단] 235문항 세부 기준 및 자가진단 계산기</span>
+        <span id="sec6-title">6. [화재·소방 수준진단] 235문항 세부 기준 및 자가진단 계산기</span>
         <span class="sub-label" id="fire-diag-status">진단 입력: 0 / 149 항목단위 (총 235문항)</span>
       </h2>
       <p id="sec6-company-label" style="font-size:13.5px;font-weight:800;color:#14532d;margin-bottom:0;"></p>
@@ -1030,6 +1030,12 @@
   /* 배포 후 이 값을 Apps Script 웹 앱 URL로 채워주세요. (README.md 참고) */
   const API_URL = "https://script.google.com/macros/s/AKfycbxHHy0AsuBBDfBdx4EG8eqRz0t67JLG-UG2GMbEhHWg5-qgtbJt6x2XAtJLd-KfGjFk/exec";
 
+  /* 관리자(담당자) 전용 URL 여부. 협력사에게 공유하는 기본 주소(?admin 없음)에서는
+     "종합분석보고서 조회"/"마스터 관리"가 드롭박스에 전혀 나타나지 않고,
+     자가진단 탭 번호도 1/2/3으로 다시 매겨져 협력사용 단독 화면처럼 보인다.
+     담당자는 URL 끝에 "?admin=1"을 붙여서 접속한다. */
+  const ADMIN_MODE = new URLSearchParams(location.search).get("admin") === "1";
+
   async function apiCall(action, payload) {
     if (!API_URL) {
       const err = new Error("API_URL_NOT_SET");
@@ -1116,9 +1122,32 @@
     if (!sel) return;
     sel.innerHTML = '<option value="">협력사 선택...</option>' +
       companiesCache.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("") +
-      '<option value="__report__">📊 종합분석보고서 조회</option>' +
-      '<option value="__master__">🛠 마스터 관리</option>';
+      (ADMIN_MODE
+        ? '<option value="__report__">📊 종합분석보고서 조회</option><option value="__master__">🛠 마스터 관리</option>'
+        : "");
     sel.value = "";
+  }
+
+  /* 협력사 전용 주소(?admin 없음)에서는 자가진단 탭 번호를 1/2/3으로 다시 매기고,
+     로그인 중이던 세션이 report/master였다면(같은 브라우저 탭 재사용 등) 안전하게 초기화한다. */
+  function applyEntryModeLabels() {
+    if (ADMIN_MODE) return;
+    if (session.role === "master" || session.role === "report") {
+      session = { role: null, companyId: null, companyName: null, token: null };
+      saveSession();
+    }
+    const relabel = {
+      "navbtn-sec4": "1. 안전보건·화재소방 매뉴얼",
+      "navbtn-sec5": "2. 안전보건 자가진단 🔑",
+      "navbtn-sec6": "3. 화재·소방 자가진단 🔑",
+      "sec4-title": "1. 항목별 해야 할 일 및 달성 기준 (A01 ~ H05 · 총 63개 항목)",
+      "sec5-title": "2. [자가진단 계산기] 항목별 충족 현황 자동 집계 (총 63개 항목)",
+      "sec6-title": "3. [화재·소방 수준진단] 235문항 세부 기준 및 자가진단 계산기"
+    };
+    Object.keys(relabel).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = relabel[id];
+    });
   }
 
   let pendingLoginTarget = null;
@@ -1151,6 +1180,7 @@
   }
   async function submitLogin() {
     if (!pendingLoginTarget) return;
+    const loginType = pendingLoginTarget.type;
     const pw = document.getElementById("login-pw-input").value;
     const errEl = document.getElementById("login-error");
     const confirmBtn = document.querySelector("#login-modal .primary");
@@ -1174,6 +1204,10 @@
       saveSession();
       closeLoginModal();
       await onSessionChanged();
+      if (loginType === "report" || loginType === "master") {
+        const navbtn1 = document.getElementById("navbtn-sec1");
+        if (navbtn1) showTab("sec1", navbtn1);
+      }
     } catch (e) {
       errEl.textContent = apiErrorMessage(e);
     } finally {
@@ -1208,6 +1242,24 @@
     const labelText = companyOk ? `현재 입력 중인 협력사: ${session.companyName || ""}` : "";
     if (label5) label5.textContent = labelText;
     if (label6) label6.textContent = labelText;
+
+    /* 관리자 전용 탭(1,2,3,7)은 report/master 로그인 전에는 메뉴 자체를 숨겨서,
+       협력사 화면은 자가진단(4,5,6)만 보이는 단순한 화면으로 유지한다. */
+    ["navbtn-sec1", "navbtn-sec2", "navbtn-sec3"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.style.display = reportOk ? "" : "none";
+    });
+    const navbtn7 = document.getElementById("navbtn-sec7");
+    if (navbtn7) navbtn7.style.display = masterOk ? "" : "none";
+
+    const activePanel = document.querySelector(".tab-panel.active");
+    if (activePanel) {
+      const activeNavBtn = document.getElementById("navbtn-" + activePanel.id);
+      if (activeNavBtn && activeNavBtn.style.display === "none") {
+        const fallbackBtn = document.getElementById("navbtn-sec5");
+        if (fallbackBtn) showTab("sec5", fallbackBtn);
+      }
+    }
   }
 
   async function onSessionChanged() {
@@ -2049,6 +2101,7 @@
   }
 
   (async () => {
+    applyEntryModeLabels();
     await populateCompanySelect();
     await onSessionChanged();
   })();
