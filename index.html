@@ -495,6 +495,16 @@
     cursor: pointer;
   }
   .login-gate-card button.primary:hover { background: #14532d; }
+  #pw-change-panel button.primary {
+    padding: 10px 18px;
+    background: #166534;
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #pw-change-panel button.primary:hover { background: #14532d; }
   .login-gate-card .login-error {
     min-height: 18px;
     margin-top: 10px;
@@ -502,6 +512,9 @@
     font-size: 13px;
     font-weight: 600;
   }
+  .gate-forgot-link { margin: 10px 0 0; font-size: 12.5px; }
+  .gate-forgot-link a { color: #166534; font-weight: 600; cursor: pointer; }
+  .gate-forgot-link a:hover { text-decoration: underline; }
 
   .api-warning {
     display: none;
@@ -707,11 +720,26 @@
 
   <div id="login-gate" class="login-gate-card">
     <h2 id="gate-title">로그인</h2>
-    <p class="gate-sub">아래에서 본인 계정을 선택하고 비밀번호를 입력하세요.</p>
-    <select id="gate-select"></select>
-    <input type="password" id="gate-password" placeholder="비밀번호" onkeydown="if(event.key==='Enter'){gateLogin();}">
-    <button type="button" class="primary" onclick="gateLogin()">로그인</button>
-    <div class="login-error" id="gate-error"></div>
+
+    <div id="gate-normal-form">
+      <p class="gate-sub">아래에서 본인 계정을 선택하고 비밀번호를 입력하세요.</p>
+      <select id="gate-select"></select>
+      <input type="password" id="gate-password" placeholder="비밀번호" onkeydown="if(event.key==='Enter'){gateLogin();}">
+      <button type="button" class="primary" onclick="gateLogin()">로그인</button>
+      <div class="login-error" id="gate-error"></div>
+      <p class="gate-forgot-link"><a href="javascript:void(0)" onclick="toggleForgotPanel(true)">비밀번호를 잊으셨나요?</a></p>
+    </div>
+
+    <div id="gate-forgot-form" style="display:none;">
+      <p class="gate-sub">협력사를 선택하고, 등록해둔 담당자 전화번호 뒷자리 4자리로 비밀번호를 재설정하세요.<br>(마스터·보고서 계정은 이 방법으로 재설정할 수 없습니다. 마스터에게 문의하세요.)</p>
+      <select id="forgot-select"></select>
+      <input type="text" id="forgot-phone" maxlength="4" placeholder="전화번호 뒷자리 4자리">
+      <input type="password" id="forgot-newpw" placeholder="새 비밀번호 (4자 이상)">
+      <input type="password" id="forgot-newpw2" placeholder="새 비밀번호 확인">
+      <button type="button" class="primary" onclick="submitForgotReset()">비밀번호 재설정</button>
+      <div class="login-error" id="forgot-error"></div>
+      <p class="gate-forgot-link"><a href="javascript:void(0)" onclick="toggleForgotPanel(false)">← 로그인으로 돌아가기</a></p>
+    </div>
   </div>
 
   <div id="app-shell" style="display:none;">
@@ -720,7 +748,73 @@
       현재 상태: <span id="session-label">로그인되지 않음</span><span id="role-pill-wrap"><span class="role-pill none">-</span></span>
     </div>
     <div class="topbar-right">
+      <button type="button" class="logout-btn" id="pwchange-btn" style="display:none;" onclick="togglePwChangePanel()">🔑 비밀번호 변경</button>
       <button type="button" class="logout-btn" id="logout-btn" style="display:none;" onclick="doLogout()">로그아웃</button>
+    </div>
+  </div>
+
+  <div id="pw-change-panel" class="card" style="display:none; max-width:460px;">
+    <h3 style="margin-top:0;">비밀번호 변경</h3>
+    <div class="settings-box">
+      <div class="row">
+        <label>현재 비밀번호</label>
+        <input type="password" id="pwc-old" placeholder="현재 비밀번호">
+      </div>
+      <div class="row">
+        <label>새 비밀번호</label>
+        <input type="password" id="pwc-new" placeholder="새 비밀번호 (4자 이상)">
+      </div>
+      <div class="row">
+        <label>새 비밀번호 확인</label>
+        <input type="password" id="pwc-new2" placeholder="새 비밀번호 다시 입력">
+      </div>
+    </div>
+    <p class="login-error" id="pwc-error"></p>
+    <div style="display:flex; gap:8px; margin-bottom:18px;">
+      <button type="button" class="primary" id="pwc-submit-btn" onclick="submitPwChange()">변경</button>
+      <button type="button" onclick="togglePwChangePanel()">취소</button>
+    </div>
+
+    <hr style="border:none; border-top:1.5px dashed #bbf7d0; margin:16px 0;">
+
+    <h3 style="margin-top:0;">전화번호로 비밀번호 재설정</h3>
+    <p style="font-size:12.5px;color:#64748b;margin:-6px 0 10px;">현재 비밀번호를 몰라도, 아래에서 등록해둔 복구용 전화번호만 맞으면 재설정할 수 있습니다.</p>
+    <div class="settings-box">
+      <div class="row">
+        <label>전화번호 뒷자리</label>
+        <input type="text" id="pwr-phone" maxlength="4" placeholder="전화번호 뒷자리 4자리">
+      </div>
+      <div class="row">
+        <label>새 비밀번호</label>
+        <input type="password" id="pwr-new" placeholder="새 비밀번호 (4자 이상)">
+      </div>
+      <div class="row">
+        <label>새 비밀번호 확인</label>
+        <input type="password" id="pwr-new2" placeholder="새 비밀번호 다시 입력">
+      </div>
+    </div>
+    <p class="login-error" id="pwr-error"></p>
+    <div style="display:flex; gap:8px; margin-bottom:18px;">
+      <button type="button" class="primary" id="pwr-submit-btn" onclick="submitPwResetByPhone()">전화번호로 재설정</button>
+    </div>
+
+    <hr style="border:none; border-top:1.5px dashed #bbf7d0; margin:16px 0;">
+
+    <h3 style="margin-top:0;">복구용 전화번호 등록/변경</h3>
+    <p style="font-size:12.5px;color:#64748b;margin:-6px 0 10px;">비밀번호를 잊었을 때 쓸 전화번호입니다. 등록 후에는 마스터를 포함해 아무도 이 번호를 조회할 수 없습니다.</p>
+    <div class="settings-box">
+      <div class="row">
+        <label>현재 비밀번호</label>
+        <input type="password" id="phr-pw" placeholder="현재 비밀번호 (본인 확인용)">
+      </div>
+      <div class="row">
+        <label>전화번호 뒷자리</label>
+        <input type="text" id="phr-phone" maxlength="4" placeholder="담당자 전화번호 뒷자리 4자리">
+      </div>
+    </div>
+    <p class="login-error" id="phr-error"></p>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="primary" id="phr-submit-btn" onclick="submitPhoneRegister()">등록/변경</button>
     </div>
   </div>
 
@@ -1168,6 +1262,53 @@
     sel.value = "";
   }
 
+  function populateForgotSelect() {
+    const sel = document.getElementById("forgot-select");
+    if (!sel) return;
+    sel.innerHTML = '<option value="">협력사 선택...</option>' +
+      companiesCache.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+    sel.value = "";
+  }
+
+  function toggleForgotPanel(showForgot) {
+    const normal = document.getElementById("gate-normal-form");
+    const forgot = document.getElementById("gate-forgot-form");
+    const title = document.getElementById("gate-title");
+    if (showForgot) {
+      normal.style.display = "none";
+      forgot.style.display = "block";
+      title.textContent = "비밀번호 재설정";
+      populateForgotSelect();
+      document.getElementById("forgot-phone").value = "";
+      document.getElementById("forgot-newpw").value = "";
+      document.getElementById("forgot-newpw2").value = "";
+      document.getElementById("forgot-error").textContent = "";
+    } else {
+      forgot.style.display = "none";
+      normal.style.display = "block";
+      title.textContent = "로그인";
+    }
+  }
+
+  async function submitForgotReset() {
+    const companyId = document.getElementById("forgot-select").value;
+    const phone = document.getElementById("forgot-phone").value.trim();
+    const newPw = document.getElementById("forgot-newpw").value;
+    const newPw2 = document.getElementById("forgot-newpw2").value;
+    const errEl = document.getElementById("forgot-error");
+    errEl.textContent = "";
+    if (!companyId) { errEl.textContent = "협력사를 선택하세요."; return; }
+    if (!/^[0-9]{4}$/.test(phone)) { errEl.textContent = "전화번호 뒷자리 4자리를 숫자로 입력하세요."; return; }
+    if (newPw.length < 4) { errEl.textContent = "새 비밀번호는 4자 이상이어야 합니다."; return; }
+    if (newPw !== newPw2) { errEl.textContent = "새 비밀번호가 서로 일치하지 않습니다."; return; }
+    try {
+      const res = await apiCall("resetPasswordByPhone", { companyId, phoneLast4: phone, newPassword: newPw });
+      if (!res.ok) { errEl.textContent = res.error || "재설정에 실패했습니다."; return; }
+      toggleForgotPanel(false);
+      showToast("비밀번호가 재설정되었습니다. 새 비밀번호로 로그인해주세요.");
+    } catch (e) { errEl.textContent = apiErrorMessage(e); }
+  }
+
   /* 협력사 계정으로 로그인했을 때는 자가진단 탭 번호를 1/2/3으로 보여주고(보이는 탭이 이 3개뿐이므로),
      마스터/보고서 계정(또는 로그인 전)에서는 전체 탭 기준의 원래 번호(4/5/6)를 보여준다. */
   const TAB_LABELS = {
@@ -1248,7 +1389,80 @@
     saveSession();
     currentDiag = { safety: {}, fire: {} };
     reportCache = null;
+    document.getElementById("pw-change-panel").style.display = "none";
     await onSessionChanged();
+  }
+
+  function togglePwChangePanel() {
+    const panel = document.getElementById("pw-change-panel");
+    const showing = panel.style.display !== "none";
+    panel.style.display = showing ? "none" : "block";
+    if (!showing) {
+      ["pwc-old", "pwc-new", "pwc-new2", "pwr-phone", "pwr-new", "pwr-new2", "phr-pw", "phr-phone"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      ["pwc-error", "pwr-error", "phr-error"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = "";
+      });
+    }
+  }
+
+  async function submitPwChange() {
+    const oldPw = document.getElementById("pwc-old").value;
+    const newPw = document.getElementById("pwc-new").value;
+    const newPw2 = document.getElementById("pwc-new2").value;
+    const errEl = document.getElementById("pwc-error");
+    errEl.textContent = "";
+    if (!oldPw || !newPw) { errEl.textContent = "현재 비밀번호와 새 비밀번호를 모두 입력하세요."; return; }
+    if (newPw.length < 4) { errEl.textContent = "새 비밀번호는 4자 이상이어야 합니다."; return; }
+    if (newPw !== newPw2) { errEl.textContent = "새 비밀번호가 서로 일치하지 않습니다."; return; }
+    try {
+      const res = await apiCall("changeCompanyPassword", {
+        token: session.token, companyId: session.companyId, oldPassword: oldPw, newPassword: newPw
+      });
+      if (!res.ok) { errEl.textContent = res.error || "변경에 실패했습니다."; return; }
+      togglePwChangePanel();
+      showToast("비밀번호가 변경되었습니다. 다음 로그인부터 새 비밀번호를 사용하세요.");
+    } catch (e) { errEl.textContent = apiErrorMessage(e); }
+  }
+
+  async function submitPwResetByPhone() {
+    const phone = document.getElementById("pwr-phone").value.trim();
+    const newPw = document.getElementById("pwr-new").value;
+    const newPw2 = document.getElementById("pwr-new2").value;
+    const errEl = document.getElementById("pwr-error");
+    errEl.textContent = "";
+    if (!/^[0-9]{4}$/.test(phone)) { errEl.textContent = "전화번호 뒷자리 4자리를 숫자로 입력하세요."; return; }
+    if (newPw.length < 4) { errEl.textContent = "새 비밀번호는 4자 이상이어야 합니다."; return; }
+    if (newPw !== newPw2) { errEl.textContent = "새 비밀번호가 서로 일치하지 않습니다."; return; }
+    try {
+      const res = await apiCall("resetPasswordByPhone", { companyId: session.companyId, phoneLast4: phone, newPassword: newPw });
+      if (!res.ok) { errEl.textContent = res.error || "재설정에 실패했습니다."; return; }
+      document.getElementById("pwr-phone").value = "";
+      document.getElementById("pwr-new").value = "";
+      document.getElementById("pwr-new2").value = "";
+      showToast("비밀번호가 재설정되었습니다. 다음 로그인부터 새 비밀번호를 사용하세요.");
+    } catch (e) { errEl.textContent = apiErrorMessage(e); }
+  }
+
+  async function submitPhoneRegister() {
+    const curPw = document.getElementById("phr-pw").value;
+    const phone = document.getElementById("phr-phone").value.trim();
+    const errEl = document.getElementById("phr-error");
+    errEl.textContent = "";
+    if (!curPw) { errEl.textContent = "현재 비밀번호를 입력하세요."; return; }
+    if (!/^[0-9]{4}$/.test(phone)) { errEl.textContent = "전화번호 뒷자리 4자리를 숫자로 입력하세요."; return; }
+    try {
+      const res = await apiCall("setCompanyPhone", {
+        token: session.token, companyId: session.companyId, currentPassword: curPw, phoneLast4: phone
+      });
+      if (!res.ok) { errEl.textContent = res.error || "등록에 실패했습니다."; return; }
+      document.getElementById("phr-pw").value = "";
+      document.getElementById("phr-phone").value = "";
+      showToast("복구용 전화번호가 등록(갱신)되었습니다.");
+    } catch (e) { errEl.textContent = apiErrorMessage(e); }
   }
 
   function applyGating() {
@@ -1297,6 +1511,7 @@
     if (!session.role) {
       gate.style.display = "block";
       shell.style.display = "none";
+      toggleForgotPanel(false);
       await refreshCompaniesCache();
       populateGateSelect();
       const gateErr = document.getElementById("gate-error");
@@ -1309,6 +1524,9 @@
     const label = document.getElementById("session-label");
     const pillWrap = document.getElementById("role-pill-wrap");
     const logoutBtn = document.getElementById("logout-btn");
+    const pwchangeBtn = document.getElementById("pwchange-btn");
+    pwchangeBtn.style.display = session.role === "company" ? "inline-block" : "none";
+    if (session.role !== "company") document.getElementById("pw-change-panel").style.display = "none";
     if (session.role === "company") {
       label.textContent = session.companyName || "협력사";
       pillWrap.innerHTML = '<span class="role-pill company">협력사</span>';
